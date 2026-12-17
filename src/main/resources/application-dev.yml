@@ -2,31 +2,35 @@ spring:
   config:
     activate:
       on-profile: dev
+  servlet:
+    multipart:
+      max-file-size: 500MB
+      max-request-size: 500MB
   datasource:
-    url: ${DB_URL:jdbc:}
+    url: ${DB_URL:jdbc:postgresql://localhost/database-books}
     driver-class-name: ${DB_DRIVER:org.postgresql.Driver}
-    username: ${DB_USERNAME:}
+    username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD:}
   jpa:
     hibernate:
       ddl-auto: update
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
-    show-sql: true
+    show-sql: false
 
 server:
   port: 8080
 
 jwt:
-  secret: ${JWT_SECRET:default-secret}
+  secret: ${JWT_SECRET:onlinebooks-local-dev-secret-32b}
   expiration: 86400000
 
 aws:
   s3:
-    bucket: audiobook-files-dev
-    access-key: ${AWS_ACCESS_KEY:}
-    secret-key: ${AWS_SECRET_KEY:}
+    bucket: ${AWS_S3_BUCKET:audiobook-files-dev}
+    region: ${AWS_REGION:us-east-1}
+    endpoint: ${AWS_S3_ENDPOINT:}
+    path-style: ${AWS_S3_PATH_STYLE:false}
+    access-key: ${AWS_ACCESS_KEY_ID:${AWS_ACCESS_KEY:}}
+    secret-key: ${AWS_SECRET_ACCESS_KEY:${AWS_SECRET_KEY:}}
 
 openai:
   api-key: ${OPENAI_API_KEY:}
