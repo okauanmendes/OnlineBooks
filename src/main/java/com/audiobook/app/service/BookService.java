@@ -38,8 +38,6 @@ public class BookService {
 	public Book update(Long id, Book book) {
 		Book existingBook = findById(id);
 		existingBook.setTitle(book.getTitle());
-		existingBook.setAudioFileKey(book.getAudioFileKey());
-		existingBook.setTextFileKey(book.getTextFileKey());
 		existingBook.setDurationSeconds(book.getDurationSeconds());
 		existingBook.setPremium(book.isPremium());
 		return bookRepository.save(existingBook);
@@ -47,7 +45,16 @@ public class BookService {
 
 	public void delete(Long id) {
 		Book book = findById(id);
+		String audioKey = book.getAudioFileKey();
+		String textKey = book.getTextFileKey();
+
 		bookRepository.delete(book);
+		if (audioKey != null) {
+			storageService.delete(audioKey);
+		}
+		if (textKey != null) {
+			storageService.delete(textKey);
+		}
 	}
 
 	public Book uploadAudio(Long id, MultipartFile file) {
@@ -67,12 +74,18 @@ public class BookService {
 			throw new IllegalStateException("Could not read audio file", exception);
 		}
 
-		if (book.getAudioFileKey() != null) {
-			storageService.delete(book.getAudioFileKey());
-		}
-
+		String oldKey = book.getAudioFileKey();
 		book.setAudioFileKey(key);
-		return bookRepository.save(book);
+		try {
+			Book savedBook = bookRepository.save(book);
+			if (oldKey != null) {
+				storageService.delete(oldKey);
+			}
+			return savedBook;
+		} catch (RuntimeException exception) {
+			storageService.delete(key);
+			throw exception;
+		}
 	}
 
 	public Book uploadText(Long id, MultipartFile file) {
@@ -92,11 +105,17 @@ public class BookService {
 			throw new IllegalStateException("Could not read book file", exception);
 		}
 
-		if (book.getTextFileKey() != null) {
-			storageService.delete(book.getTextFileKey());
-		}
-
+		String oldKey = book.getTextFileKey();
 		book.setTextFileKey(key);
-		return bookRepository.save(book);
+		try {
+			Book savedBook = bookRepository.save(book);
+			if (oldKey != null) {
+				storageService.delete(oldKey);
+			}
+			return savedBook;
+		} catch (RuntimeException exception) {
+			storageService.delete(key);
+			throw exception;
+		}
 	}
 }
