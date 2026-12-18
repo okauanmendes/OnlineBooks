@@ -1,5 +1,6 @@
 package com.audiobook.app.controller;
 
+import com.audiobook.app.enums.Role;
 import com.audiobook.app.enums.SubscriptionStatus;
 import com.audiobook.app.model.Book;
 import com.audiobook.app.model.User;
@@ -36,12 +37,14 @@ public class StreamingController {
 			return ResponseEntity.badRequest().body(Map.of("error", "Book has no audio file"));
 		}
 
-		if (book.isPremium() && user.getSubscriptionStatus() != SubscriptionStatus.ACTIVE) {
+		if (book.isPremium()
+				&& user.getRole() != Role.ADMIN
+				&& user.getSubscriptionStatus() != SubscriptionStatus.ACTIVE) {
 			return ResponseEntity.status(403).body(Map.of("error", "Active subscription required"));
 		}
 
 		String url = storageService.generateDownloadUrl(book.getAudioFileKey(), Duration.ofMinutes(15));
-		return ResponseEntity.ok(Map.of("url", url, "expiresInSeconds", "900"));
+		return ResponseEntity.ok(Map.of("url", url, "expiresInSeconds", 900));
 	}
 
 	@GetMapping("/books/{bookId}/read")
@@ -53,11 +56,13 @@ public class StreamingController {
 			return ResponseEntity.badRequest().body(Map.of("error", "Book has no reading file"));
 		}
 
-		if (book.isPremium() && user.getSubscriptionStatus() != SubscriptionStatus.ACTIVE) {
+		if (book.isPremium()
+				&& user.getRole() != Role.ADMIN
+				&& user.getSubscriptionStatus() != SubscriptionStatus.ACTIVE) {
 			return ResponseEntity.status(403).body(Map.of("error", "Active subscription required"));
 		}
 
 		String url = storageService.generateDownloadUrl(book.getTextFileKey(), Duration.ofMinutes(15));
-		return ResponseEntity.ok(Map.of("url", url, "expiresInSeconds", "900"));
+		return ResponseEntity.ok(Map.of("url", url, "expiresInSeconds", 900));
 	}
 }
